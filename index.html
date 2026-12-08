@@ -14,6 +14,7 @@
     --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
   html,body{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
   body{min-height:100vh;padding:max(20px,env(safe-area-inset-top)) 20px 40px}
   .wrap{max-width:1120px;margin:0 auto}
@@ -65,7 +66,8 @@
   .bar{height:6px;background:#0b0c0e;border-radius:3px;overflow:hidden;margin:10px 0 10px}
   .bar i{display:block;height:100%;border-radius:3px;transition:width .6s ease}
   .rs{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:8px}
-  .cd{font:500 14px var(--mono);color:var(--text)}
+  .rs{flex-wrap:wrap;row-gap:2px}
+  .cd{font:500 14px var(--mono);color:var(--text);white-space:nowrap}
   .note{font-size:12px;color:var(--faint);margin-top:10px}
   .extra{font-size:12px;color:var(--mute);margin-top:4px;font-family:var(--mono)}
   .empty{color:var(--mute);font-size:14px;padding:20px 0}
@@ -174,6 +176,7 @@ function meter(label, w, tag) {
     <div class="mh"><span class="ml">${label}</span><span class="pct">${p}<small>%</small></span></div>
     <div class="bar"><i style="width:${Math.min(100, e.pct)}%;background:${col(e.pct)}"></i></div>
     <div class="rs">${e.rolled ? '<span>Window has reset — fresh limit</span>'
+      : !e.resets_at ? '<span>Not started — timer begins with your first message</span>'
       : `<span>Resets in <span class="cd" data-r="${e.resets_at}">${cd(e.resets_at)}</span></span><span>${when(e.resets_at)}</span>`}</div>
   </div>`;
 }
