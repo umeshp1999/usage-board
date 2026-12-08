@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e0f11">
+<title>Usage Board</title>
+<style>
+  :root{
+    --bg:#0e0f11; --panel:#16181b; --line:#25282d; --text:#e9e7e2; --mute:#8b8f96; --faint:#5c6068;
+    --ok:#7fb88a; --warn:#e0b25b; --hot:#e07a5f; --accent:#d9c6a5;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+    --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;padding:max(20px,env(safe-area-inset-top)) 20px 40px}
+  .wrap{max-width:1120px;margin:0 auto}
+  /* lock */
+  #lock{min-height:80vh;display:grid;place-items:center}
+  .lockbox{width:100%;max-width:340px}
+  .lockbox h1{font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:22px}
+  .lockbox input[type=password]{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    font:16px var(--mono);padding:14px 16px;border-radius:10px;outline:none}
+  .lockbox input[type=password]:focus{border-color:var(--accent)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+  label.rem{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;cursor:pointer}
+  button{background:var(--accent);color:#17140f;border:0;font:600 14px var(--sans);padding:11px 20px;border-radius:10px;cursor:pointer}
+  button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);padding:8px 14px;font-weight:500;font-size:13px}
+  button.ghost:hover{color:var(--text);border-color:var(--mute)}
+  #err{color:var(--hot);font-size:13px;min-height:18px;margin-top:12px}
+  /* header */
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  header h1{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  header .sub{font-size:13px;color:var(--mute);margin-top:6px}
+  header .sub b{color:var(--text);font-weight:500}
+  .stale{color:var(--warn)!important}
+  .actions{display:flex;gap:8px}
+  /* recommendation */
+  .pick{background:linear-gradient(90deg,#1d1b17,var(--panel));border:1px solid #3a342a;border-radius:14px;padding:16px 20px;margin-bottom:22px;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .pick .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .pick .v{font-size:16px}
+  .pick code{font:600 15px var(--mono);background:#0b0c0e;border:1px solid var(--line);padding:4px 10px;border-radius:7px;color:var(--accent)}
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .card.best{border-color:#4a4233}
+  .ch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;gap:10px}
+  .ch h2{font-size:17px;font-weight:600}
+  .ch .em{font:12px var(--mono);color:var(--mute);margin-top:4px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .b{font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:6px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+  .b.live{color:var(--ok);border-color:#2f4434}
+  .b.cached{color:var(--warn);border-color:#4a3d22}
+  .b.err{color:var(--hot);border-color:#4d2c24}
+  .m{padding:14px 0;border-top:1px solid var(--line)}
+  .m:first-of-type{border-top:0;padding-top:0}
+  .mh{display:flex;justify-content:space-between;align-items:baseline}
+  .ml{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .pct{font:600 30px var(--mono);letter-spacing:-.02em}
+  .pct small{font-size:15px;color:var(--mute);font-weight:500}
+  .bar{height:6px;background:#0b0c0e;border-radius:3px;overflow:hidden;margin:10px 0 10px}
+  .bar i{display:block;height:100%;border-radius:3px;transition:width .6s ease}
+  .rs{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:8px}
+  .cd{font:500 14px var(--mono);color:var(--text)}
+  .note{font-size:12px;color:var(--faint);margin-top:10px}
+  .extra{font-size:12px;color:var(--mute);margin-top:4px;font-family:var(--mono)}
+  .empty{color:var(--mute);font-size:14px;padding:20px 0}
+  footer{margin-top:26px;font-size:12px;color:var(--faint);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="lock">
+    <form class="lockbox" id="lf" autocomplete="off">
+      <h1>Usage Board</h1>
+      <input type="password" id="pw" placeholder="Password" autofocus>
+      <div class="row">
+        <label class="rem"><input type="checkbox" id="rem"> Remember on this device</label>
+        <button type="submit" id="go">Unlock</button>
+      </div>
+      <div id="err"></div>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <header>
+      <div>
+        <h1>Claude usage · 3 accounts</h1>
+        <div class="sub" id="upd">—</div>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="refresh">Refresh</button>
+        <button class="ghost" id="logout">Lock</button>
+      </div>
+    </header>
+    <div class="pick" id="pick" hidden></div>
+    <div class="grid" id="grid"></div>
+    <footer>Session = rolling 5-hour window · Weekly = 7-day window · Times in your local timezone.<br>
+      Data is collected on the studio laptop every 5 min and stored encrypted; it pauses while the laptop sleeps.</footer>
+  </section>
+</div>
+
+<script>
+const OWNER = 'umeshp1999', REPO = 'usage-board', FILE = 'data.enc.json', BRANCH = 'data';
+const POLL_MS = 120000;
+const $ = id => document.getElementById(id);
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let keyCache = { salt: null, key: null }, pass = null, data = null, pollT = null;
+
+async function deriveKey(pw, saltB64, iter) {
+  if (keyCache.salt === saltB64 && keyCache.pw === pw) return keyCache.key;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(saltB64), iterations: iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  keyCache = { salt: saltB64, pw, key };
+  return key;
+}
+async function fetchEnc() {
+  const bust = '&t=' + Date.now();
+  try {
+    const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}?ref=${BRANCH}${bust}`,
+      { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
+    if (r.ok) return await r.json();
+  } catch (e) {}
+  const r = await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${FILE}?t=${Date.now()}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('Could not load data (' + r.status + ')');
+  return await r.json();
+}
+async function load(pw) {
+  const e = await fetchEnc();
+  const key = await deriveKey(pw, e.salt, e.iter);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.iv) }, key, b64(e.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+/* ---------- render ---------- */
+const col = p => p >= 90 ? 'var(--hot)' : p >= 70 ? 'var(--warn)' : 'var(--ok)';
+function effective(w) {               // window whose reset time has passed is a fresh window
+  if (!w || w.pct == null) return null;
+  const t = Date.parse(w.resets_at);
+  return (t && t <= Date.now()) ? { pct: 0, resets_at: null, rolled: true } : { pct: w.pct, resets_at: w.resets_at };
+}
+function cd(iso) {
+  if (!iso) return '—';
+  let s = Math.max(0, Math.floor((Date.parse(iso) - Date.now()) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60); s %= 60;
+  const p = n => String(n).padStart(2, '0');
+  return (d ? d + 'd ' : '') + p(h) + 'h ' + p(m) + 'm ' + p(s) + 's';
+}
+function when(iso) {
+  if (!iso) return '';
+  const t = new Date(iso), now = new Date();
+  const tm = t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const tom = new Date(now); tom.setDate(now.getDate() + 1);
+  if (t.toDateString() === now.toDateString()) return 'today ' + tm;
+  if (t.toDateString() === tom.toDateString()) return 'tomorrow ' + tm;
+  return t.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + tm;
+}
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min ago';
+}
+function meter(label, w, tag) {
+  const e = effective(w);
+  if (!e) return `<div class="m"><div class="mh"><span class="ml">${label}</span></div><div class="empty">No data</div></div>`;
+  const p = Math.round(e.pct);
+  return `<div class="m">
+    <div class="mh"><span class="ml">${label}</span><span class="pct">${p}<small>%</small></span></div>
+    <div class="bar"><i style="width:${Math.min(100, e.pct)}%;background:${col(e.pct)}"></i></div>
+    <div class="rs">${e.rolled ? '<span>Window has reset — fresh limit</span>'
+      : `<span>Resets in <span class="cd" data-r="${e.resets_at}">${cd(e.resets_at)}</span></span><span>${when(e.resets_at)}</span>`}</div>
+  </div>`;
+}
+function headroom(a) {
+  const s = effective(a.five_hour), w = effective(a.seven_day);
+  if (!s || !w || a.status === 'logged_out' || a.status === 'error') return -1;
+  if (s.pct >= 100 || w.pct >= 100) return 0;
+  return Math.min(100 - s.pct, (100 - w.pct) * 2);   // weekly headroom weighs double: it's the scarcer budget
+}
+function render() {
+  if (!data) return;
+  const age = (Date.now() - Date.parse(data.generated_at)) / 60000;
+  $('upd').innerHTML = `Updated <b>${ago(data.generated_at)}</b>` +
+    (age > 20 ? ` <span class="stale">· collector offline (laptop asleep or off?)</span>` : '');
+  const ranked = data.accounts.map(a => ({ a, h: headroom(a) })).sort((x, y) => y.h - x.h);
+  const best = ranked[0] && ranked[0].h > 0 ? ranked[0].a : null;
+  if (best) {
+    const s = effective(best.five_hour), w = effective(best.seven_day);
+    $('pick').hidden = false;
+    $('pick').innerHTML = `<span class="k">Use next</span><code>${best.cmd}</code>
+      <span class="v">${best.label} — session ${Math.round(s.pct)}%, weekly ${Math.round(w.pct)}%</span>`;
+  } else $('pick').hidden = true;
+  $('grid').innerHTML = data.accounts.map(a => {
+    const st = a.status === 'live' ? ['live', 'Live'] : a.status === 'cached' ? ['cached', 'Last known'] :
+               a.status === 'logged_out' ? ['err', 'Logged out'] : a.status === 'idle' ? ['cached', 'Idle'] : ['err', 'Error'];
+    const extras = [['Opus wk', a.seven_day_opus], ['Sonnet wk', a.seven_day_sonnet]].filter(x => x[1] && x[1].pct != null)
+      .map(x => `${x[0]} ${Math.round(x[1].pct)}%`).join(' · ');
+    const body = (a.five_hour || a.seven_day) ? meter('Session · 5h', a.five_hour) + meter('Weekly · 7d', a.seven_day)
+      : `<div class="empty">${a.note || 'No usage data yet.'}</div>`;
+    return `<article class="card${best && best.id === a.id ? ' best' : ''}">
+      <div class="ch"><div><h2>${a.label}</h2><div class="em">${a.email || ''} · <span style="color:var(--accent)">${a.cmd}</span></div></div>
+        <div class="badges">${a.plan ? `<span class="b">${a.plan}</span>` : ''}<span class="b ${st[0]}">${st[1]}</span></div></div>
+      ${body}
+      ${extras ? `<div class="extra">${extras}</div>` : ''}
+      ${a.status === 'cached' ? `<div class="note">As of ${ago(a.as_of)}${a.note ? ' · ' + a.note : ''}</div>` : ''}
+    </article>`;
+  }).join('');
+}
+function tick() {
+  document.querySelectorAll('.cd').forEach(el => {
+    if (Date.parse(el.dataset.r) <= Date.now()) { render(); return; }
+    el.textContent = cd(el.dataset.r);
+  });
+}
+
+/* ---------- flow ---------- */
+async function unlock(pw, remember) {
+  $('go').disabled = true; $('err').textContent = 'Decrypting…';
+  try {
+    data = await load(pw);
+    pass = pw;
+    (remember ? localStorage : sessionStorage).setItem('ub_pw', pw);
+    $('lock').hidden = true; $('app').hidden = false; $('err').textContent = '';
+    render();
+    clearInterval(pollT); pollT = setInterval(refresh, POLL_MS);
+  } catch (e) {
+    $('err').textContent = (e.name === 'OperationError') ? 'Wrong password.' : e.message;
+    localStorage.removeItem('ub_pw'); sessionStorage.removeItem('ub_pw');
+  } finally { $('go').disabled = false; }
+}
+async function refresh() {
+  try { data = await load(pass); render(); } catch (e) { $('upd').innerHTML = `<span class="stale">Refresh failed: ${e.message}</span>`; }
+}
+$('lf').addEventListener('submit', e => { e.preventDefault(); unlock($('pw').value, $('rem').checked); });
+$('refresh').onclick = refresh;
+$('logout').onclick = () => {
+  localStorage.removeItem('ub_pw'); sessionStorage.removeItem('ub_pw');
+  pass = null; data = null; keyCache = {}; clearInterval(pollT);
+  $('app').hidden = true; $('lock').hidden = false; $('pw').value = ''; $('grid').innerHTML = '';
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && pass) refresh(); });
+setInterval(tick, 1000);
+const saved = localStorage.getItem('ub_pw') || sessionStorage.getItem('ub_pw');
+if (saved) unlock(saved, !!localStorage.getItem('ub_pw'));
+</script>
+</body>
+</html>
